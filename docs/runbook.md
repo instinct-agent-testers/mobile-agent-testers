@@ -11,10 +11,19 @@ repo, and this mode needs no API key, no subscription and no payment.
   (`tools vault list`), or `gh auth login --web` and authorize as that account.
 - **Repo:** https://github.com/instinct-agent-testers/mobile-agent-testers — public, made from
   [pierridotite/mobile-agent-testers](https://github.com/pierridotite/mobile-agent-testers).
-- **Results key:** the private half is **not** in this repo and must never be committed. It stays on the
-  machine that set this up, at `~/.mobile-agent-testers/instinct-agent-testers_mobile-agent-testers.pem`,
-  next to the passphrase file `/downloads/mat/artifact-passphrase` (copies in `/downloads/mat/keys/`).
-  If it is lost: make a new pair, commit the public half as `results_public.pem`, set a new
+- **Results key:** the private half is **not** in this repo and must never be committed. It lives in the
+  private repo [instinct-agent-testers/testers-keys](https://github.com/instinct-agent-testers/testers-keys)
+  (`private.pem` and `artifact-passphrase`), readable only by the `instinct-agent-testers` account. Copy it
+  where `collect.sh` looks for it:
+
+  ```bash
+  git clone https://github.com/instinct-agent-testers/testers-keys.git /tmp/testers-keys
+  mkdir -p ~/.mobile-agent-testers
+  cp /tmp/testers-keys/private.pem ~/.mobile-agent-testers/instinct-agent-testers_mobile-agent-testers.pem
+  chmod 600 ~/.mobile-agent-testers/*.pem
+  ```
+
+  If the pair is ever replaced: commit the new public half as `results_public.pem`, set a new
   `ARTIFACT_PASSPHRASE` secret, and accept that older runs can no longer be decrypted.
 
 ## 1. Put the APK in the repo
