@@ -173,11 +173,15 @@ class Phone:
         for permission in re.findall(r"(android\.permission\.[A-Z_]+)", wanted.group(1) if wanted else ""):
             self.adb("shell", "pm", "grant", self.app_id, permission, quiet=True)
         self.adb("shell", "monkey", "-p", self.app_id, "-c", "android.intent.category.LAUNCHER", "1", quiet=True)
-        for _ in range(15):   # a first start can take a while (a splash screen, a JavaScript bundle to load)
+        # A first start can take a while (a splash screen, a JavaScript bundle to load). A WebView
+        # shell paints its chrome before its page does, so this waits for a control or a field to
+        # appear, not only for the app's package: up to 2.5 minutes here.
+        for _ in range(50):
             time.sleep(3)
             self.adb("shell", "uiautomator", "dump", "/data/local/tmp/crawl.xml", quiet=True)
             packages, fields, controls = read_view(self.adb("exec-out", "cat", "/data/local/tmp/crawl.xml", quiet=True))
             if self.app_id in packages and (fields or controls):
+                time.sleep(4)   # let the first paint settle before the screenshot
                 break
 
 
