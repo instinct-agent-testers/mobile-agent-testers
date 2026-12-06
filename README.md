@@ -4,6 +4,8 @@
 
 # mobile-agent-testers
 
+> **Our fork:** the free screen-map check on our own apps is described in [docs/runbook.md](docs/runbook.md).
+
 **20 AI testers on 20 different phones, in parallel, on GitHub's free runners.**
 
 [![Tests](https://github.com/pierridotite/mobile-agent-testers/actions/workflows/tests.yml/badge.svg)](https://github.com/pierridotite/mobile-agent-testers/actions/workflows/tests.yml)
