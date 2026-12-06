@@ -1,0 +1,9 @@
+{
+	"appId": "com.instinct.tdf",
+	"appName": "TDF",
+	"webDir": "www",
+	"server": {
+		"url": "https://tdf-reader.pages.dev/",
+		"androidScheme": "https"
+	}
+}
