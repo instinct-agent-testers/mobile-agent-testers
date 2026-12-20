@@ -8,9 +8,11 @@ rm -f "$SHOTS"/*.png
 
 adb wait-for-device
 adb shell wm dismiss-keyguard || true
-adb shell wm size 1080x2340
-adb shell wm density 440
+adb shell wm size 1170x2532
+adb shell wm density 480
 sleep 3
+adb shell wm size > "$LOGS/screen.txt" 2>&1 || true
+adb shell wm density >> "$LOGS/screen.txt" 2>&1 || true
 
 adb install -r "$APK" > "$LOGS/install.txt" 2>&1
 cat "$LOGS/install.txt"
@@ -32,13 +34,19 @@ adb exec-out screencap -p > "$SHOTS/01-first-open.png"
 adb push "$GITHUB_WORKSPACE/apps/mudelati/duck.glb" /sdcard/Download/duck.glb > /dev/null 2>&1
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/duck.glb > /dev/null 2>&1
 
-# اضغط زرار "افتح موديل" في الشاشة الفاضية
-adb shell input tap 540 1485
+# اضغط زرار "افتح موديل" في الشاشة الفاضية (نسبة من مقاس الشاشة)
+SIZE=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1)
+W=${SIZE%x*}
+H=${SIZE#*x}
+TX=$((W * 44 / 100))
+TY=$((H * 67 / 100))
+echo "screen: $W x $H  tap: $TX $TY" >> "$LOGS/taps.txt"
+adb shell input tap "$TX" "$TY"
 sleep 5
+adb shell dumpsys activity activities | grep -iE 'mResumedActivity|topResumedActivity' | head -3 > "$LOGS/picker.txt" 2>&1
 adb exec-out screencap -p > "$SHOTS/02-file-picker.png"
 adb shell uiautomator dump /sdcard/ui2.xml > /dev/null 2>&1 || true
 adb pull /sdcard/ui2.xml "$LOGS/ui2.xml" > /dev/null 2>&1 || true
-adb shell dumpsys activity activities | grep -iE 'ResolverActivity|DocumentsUI|ChooserActivity' | head -3 > "$LOGS/picker.txt" 2>&1
 
 SEL=$(python3 - "$LOGS/ui2.xml" <<'PY'
 import re,sys
