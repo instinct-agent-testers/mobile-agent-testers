@@ -1,0 +1,39 @@
+name: Mudelati emulator test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  emu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run on Android 12 emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 31
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash apps/mudelati/test.sh
+
+      - name: Commit screenshots and logs
+        if: always()
+        run: |
+          git config user.name "instinct-agent-testers"
+          git config user.email "instinct-agent-testers@users.noreply.github.com"
+          git add -A apps/mudelati || true
+          git commit -m "mudelati emulator shots" || echo "nothing to commit"
+          git push || echo "push failed"
