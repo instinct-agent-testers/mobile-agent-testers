@@ -1,2 +1,2 @@
     versionName=1.0
-    firstInstallTime=2026-12-20 10:18:46
+    firstInstallTime=2026-12-20 10:23:17
