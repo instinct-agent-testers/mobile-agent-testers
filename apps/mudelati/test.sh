@@ -16,7 +16,7 @@ adb install -r "$APK" > "$LOGS/install.txt" 2>&1
 cat "$LOGS/install.txt"
 
 waitlog () {
-  for i in $(seq 1 $(( $2 * 2 ))); do
+  for _ in $(seq 1 $(( $2 * 2 ))); do
     if adb logcat -d -s MUDELATI:I 2>/dev/null | grep -q "$1"; then return 0; fi
     sleep 0.5
   done
