@@ -34,6 +34,6 @@ jobs:
         run: |
           git config user.name "instinct-agent-testers"
           git config user.email "instinct-agent-testers@users.noreply.github.com"
-          git add apps/mudelati/shots apps/mudelati/logs || true
+          git add -A apps/mudelati || true
           git commit -m "mudelati emulator shots" || echo "nothing to commit"
           git push || echo "push failed"
