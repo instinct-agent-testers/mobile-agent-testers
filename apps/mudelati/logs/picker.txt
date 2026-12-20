@@ -1,1 +1,0 @@
-    mResumedActivity: ActivityRecord{1d955f6 u0 com.google.android.documentsui/com.android.documentsui.picker.PickActivity t12}
