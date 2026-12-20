@@ -1,4 +1,0 @@
-screen: 640 x 1280  tap: 281 857
-roots_tap: none
-downloads_tap: none
-picker_select: 296 924
