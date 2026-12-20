@@ -25,6 +25,15 @@ waitlog () {
   return 1
 }
 
+dump () {
+  adb shell uiautomator dump "/sdcard/$1.xml" > /dev/null 2>&1
+  adb pull "/sdcard/$1.xml" "$LOGS/$1.xml" > /dev/null 2>&1
+}
+
+pick () {
+  python3 "$GITHUB_WORKSPACE/apps/mudelati/pickxy.py" "$1" "$LOGS/$2.xml"
+}
+
 adb shell am force-stop com.instinct.mudelati
 adb logcat -c
 adb shell am start -n com.instinct.mudelati/.MainActivity
@@ -34,7 +43,6 @@ adb exec-out screencap -p > "$SHOTS/01-first-open.png"
 adb push "$GITHUB_WORKSPACE/apps/mudelati/duck.glb" /sdcard/Download/duck.glb > /dev/null 2>&1
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/duck.glb > /dev/null 2>&1
 
-# اضغط زرار "افتح موديل" في الشاشة الفاضية (نسبة من مقاس الشاشة)
 SIZE=$(adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -1)
 W=${SIZE%x*}
 H=${SIZE#*x}
@@ -45,28 +53,27 @@ adb shell input tap "$TX" "$TY"
 sleep 5
 adb shell dumpsys activity activities | grep -iE 'mResumedActivity|topResumedActivity' | head -3 > "$LOGS/picker.txt" 2>&1
 adb exec-out screencap -p > "$SHOTS/02-file-picker.png"
-adb shell uiautomator dump /sdcard/ui2.xml > /dev/null 2>&1 || true
-adb pull /sdcard/ui2.xml "$LOGS/ui2.xml" > /dev/null 2>&1 || true
 
-SEL=$(python3 - "$LOGS/ui2.xml" <<'PY'
-import re,sys
-try:
-    s=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
-except Exception:
-    s=''
-for m in re.finditer(r'text="([^"]*duck[^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', s):
-    print((int(m.group(2))+int(m.group(4)))//2, (int(m.group(3))+int(m.group(5)))//2)
-    sys.exit(0)
-PY
-)
+dump ui2
+P=$(pick 'show roots' ui2)
+echo "roots_tap: ${P:-none}" >> "$LOGS/taps.txt"
+if [ -n "$P" ]; then adb shell input tap $P; sleep 2; fi
+
+dump ui3
+P=$(pick 'downloads' ui3)
+echo "downloads_tap: ${P:-none}" >> "$LOGS/taps.txt"
+if [ -n "$P" ]; then adb shell input tap $P; sleep 3; fi
+
+dump ui4
+SEL=$(pick 'duck' ui4)
 echo "picker_select: ${SEL:-none}" >> "$LOGS/taps.txt"
 if [ -n "$SEL" ]; then
   adb shell input tap $SEL
-  sleep 7
+  sleep 8
   adb exec-out screencap -p > "$SHOTS/03-opened-file.png"
-  adb shell uiautomator dump /sdcard/ui3.xml > /dev/null 2>&1 || true
-  adb pull /sdcard/ui3.xml "$LOGS/ui3.xml" > /dev/null 2>&1 || true
+  dump ui5
 fi
+
 adb shell input keyevent 4
 sleep 2
 
